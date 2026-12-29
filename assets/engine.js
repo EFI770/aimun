@@ -100,10 +100,12 @@
     var big = el('div', {class:'timerbig center', text:mmss(items[0].sec)});
     var prog = el('div', {class:'progressbar'}, [el('i', {style:'width:0%'})]);
     var stepLbl = el('div', {class:'tiny center', text:'שלב 1 מתוך '+total});
-    var btn = el('button', {class:'btn', text:'התחל'});
-    var next = el('button', {class:'btn quiet sm', text:'הבא'});
+    var btn = el('button', {class:'btn', type:'button', text:'התחל'});
+    var next = el('button', {class:'btn quiet sm', type:'button', text:'הבא'});
+    var prev = el('button', {class:'btn quiet sm', type:'button', text:'→ שלב קודם'});
     host.appendChild(el('div', {class:'card flat'}, [title, cue, big, prog, stepLbl,
-      el('div', {class:'row', style:'margin-top:12px'}, [btn, next])]));
+      el('div', {class:'row wrap', style:'margin-top:12px'}, [btn, next]),
+      el('div', {class:'row', style:'margin-top:8px'}, [prev])]));
 
     function item(){ return items[idx % items.length]; }
     function show(){
@@ -141,8 +143,16 @@
       prog.firstChild.style.width = '100%';
       done({type:'sequence', score: Math.round(doneCount/total*100), summary: doneCount + ' מתוך ' + total + ' שלבים'});
     }
+    function back(){
+      if (idx <= 0) return;
+      pause();
+      idx--;
+      left = item().sec;
+      show();
+    }
     btn.addEventListener('click', function(){ running ? pause() : start(); });
     next.addEventListener('click', function(){ advance(); });
+    prev.addEventListener('click', back);
     show();
   }
 
@@ -172,8 +182,11 @@
   }
 
   /* ---------- טופס כתיבה ---------- */
-  function form(ex, host, done){
-    var p = ex.practice, values = {};
+  function form(ex, host, done, bag){
+    var p = ex.practice;
+    bag = bag || {};
+    if (!bag.values) bag.values = {};
+    var values = bag.values;
     if (p.intro) host.appendChild(el('p', {class:'small', text:p.intro}));
     var box = el('div', {});
     (p.fields||[]).forEach(function(f){
@@ -187,6 +200,7 @@
       } else {
         input = el('input', {type:'text', placeholder: f.ph || ''});
       }
+      if (values[f.id]) input.value = values[f.id];
       input.addEventListener('input', function(){ values[f.id] = input.value; });
       input.addEventListener('change', function(){ values[f.id] = input.value; });
       box.appendChild(el('label', {class:'fld'}, [
@@ -214,14 +228,32 @@
   }
 
   /* ---------- תרחיש עם בחירות ---------- */
-  function scenario(ex, host, done){
-    var p = ex.practice, node = p.start, sum = 0, steps = 0, path = [];
+  function scenario(ex, host, done, bag){
+    var p = ex.practice;
+    bag = bag || {};
+    if (!bag.sc) bag.sc = { node:p.start, sum:0, steps:0, path:[], hist:[] };
+    var sc = bag.sc;
     var body = el('div', {});
+    var backRow = el('div', {class:'row', style:'justify-content:flex-start;margin-bottom:6px'});
+    var backBtn = el('button', {class:'steplink', type:'button', 'aria-label':'חזרה לצעד הקודם'}, [
+      el('span', {class:'arw', text:'→'}),
+      el('span', {text:'צעד אחורה'})
+    ]);
+    backBtn.addEventListener('click', function(){
+      var prev = sc.hist.pop();
+      if (!prev) return;
+      sc.node = prev.node; sc.sum = prev.sum; sc.steps = prev.steps; sc.path = prev.path;
+      render();
+    });
+    backRow.appendChild(backBtn);
+    host.appendChild(backRow);
     host.appendChild(body);
 
     function render(){
       clear(body);
-      var n = p.nodes[node];
+      backBtn.disabled = sc.hist.length === 0;
+      backBtn.style.opacity = sc.hist.length === 0 ? '.4' : '1';
+      var n = p.nodes[sc.node];
       if (!n){ end(); return; }
       body.appendChild(el('div', {class:'big', style:'margin:4px 0 12px', text:n.text}));
       if (n.end){ end(); return; }
@@ -232,12 +264,14 @@
         b.addEventListener('click', function(){
           Array.prototype.forEach.call(body.querySelectorAll('.choice'), function(x){ x.disabled = true; x.classList.remove('picked'); });
           b.classList.add('picked');
-          sum += (c.s == null ? 1 : c.s); steps++;
-          path.push({t:c.t, s:(c.s==null?1:c.s)});
+          sc.hist.push({ node:sc.node, sum:sc.sum, steps:sc.steps, path:sc.path.slice() });
+          backBtn.disabled = false; backBtn.style.opacity = '1';
+          sc.sum += (c.s == null ? 1 : c.s); sc.steps++;
+          sc.path.push({t:c.t, s:(c.s==null?1:c.s)});
           if (c.fb) body.appendChild(el('div', {class:'fb ' + (c.s>=2?'good':(c.s===0?'warn':''))}, [el('span', {text:c.fb})]));
-          var go = el('button', {class:'btn wide', style:'margin-top:6px', text: c.next ? 'המשך' : 'סיום התרחיש'});
+          var go = el('button', {class:'btn wide', style:'margin-top:6px', type:'button', text: c.next ? 'המשך' : 'סיום התרחיש'});
           go.addEventListener('click', function(){
-            if (c.next){ node = c.next; render(); } else end();
+            if (c.next){ sc.node = c.next; render(); } else end();
           });
           body.appendChild(go);
           if (c.next) go.scrollIntoView({block:'nearest', behavior:'smooth'});
@@ -246,8 +280,8 @@
       });
     }
     function end(){
-      var max = steps*2 || 1;
-      var score = Math.round(Math.min(100, sum/max*100));
+      var max = sc.steps*2 || 1;
+      var score = Math.round(Math.min(100, sc.sum/max*100));
       var verdict = score >= 80 ? 'בחירות מדויקות לאורך התרחיש.' : (score >= 50 ? 'חלק מהבחירות היו מדויקות, חלקן הקדימו או החריפו.' : 'רוב הבחירות הקדימו את התגובה. זה בדיוק מה שמתאמנים עליו.');
       clear(body);
       body.appendChild(el('div', {class:'card flat'}, [
@@ -256,18 +290,22 @@
         el('div', {class:'progressbar'}, [el('i', {style:'width:'+score+'%'})]),
         el('div', {class:'tiny', text:'ניקוד התאמה: '+score+' מתוך 100'})
       ]));
-      done({type:'scenario', score: score, summary:'ניקוד התאמה '+score+' מתוך 100', path: path});
+      done({type:'scenario', score: score, summary:'ניקוד התאמה '+score+' מתוך 100', path: sc.path});
     }
     render();
   }
 
   /* ---------- בחירה מרשימה ---------- */
-  function picker(ex, host, done){
-    var p = ex.practice, chosen = {};
+  function picker(ex, host, done, bag){
+    var p = ex.practice;
+    bag = bag || {};
+    if (!bag.chosen) bag.chosen = {};
+    var chosen = bag.chosen;
     host.appendChild(el('p', {class:'big', style:'margin:2px 0 12px', text:p.question}));
     var box = el('div', {});
     (p.options||[]).forEach(function(o, i){
       var b = el('button', {class:'choice', text:o});
+      if (chosen[i]) b.classList.add('sel');
       b.addEventListener('click', function(){
         chosen[i] = !chosen[i];
         b.classList.toggle('sel', !!chosen[i]);
@@ -298,14 +336,17 @@
   }
 
   /* ---------- סולם דירוגים ---------- */
-  function scales(ex, host, done){
-    var p = ex.practice, vals = [];
+  function scales(ex, host, done, bag){
+    var p = ex.practice;
+    bag = bag || {};
+    if (!bag.vals) bag.vals = [];
+    var vals = bag.vals;
     var box = el('div', {});
     (p.items||[]).forEach(function(it, i){
-      var v = el('div', {class:'scaleval center', text:'–'});
-      var s = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:5});
+      if (vals[i] == null) vals[i] = 5;
+      var v = el('div', {class:'scaleval center', text:String(vals[i])});
+      var s = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(vals[i])});
       s.addEventListener('input', function(){ vals[i] = +s.value; v.textContent = s.value; });
-      vals[i] = 5;
       box.appendChild(el('div', {class:'card flat'}, [
         el('div', {class:'lbl', style:'font-weight:600', text: it.q}),
         s, v,
@@ -331,10 +372,10 @@
 
   var renderers = { breath:breath, sequence:sequence, timer:timer, form:form, scenario:scenario, picker:picker, scales:scales };
 
-  function renderPractice(ex, host, done){
+  function renderPractice(ex, host, done, bag){
     var fn = renderers[ex.practice && ex.practice.type];
     if (!fn){ host.appendChild(el('p', {class:'small', text:'תרגיל זה אינו דורש פעולה באתר.'})); done({type:'none', score:100, summary:'נקרא'}); return; }
-    fn(ex, host, done);
+    fn(ex, host, done, bag || {});
   }
 
   /* ---------- משוב אישי מבוסס כללים ---------- */

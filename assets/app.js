@@ -16,13 +16,50 @@
     realistic: { name:'אימון מציאותי',     icon:'▣' }
   };
   var CATORDER = ['physical','cognitive','anger','assertive','threat','realistic'];
+  var FOCUS = [['all','הכול'],['anger','כעס'],['threat','חרדה ואיום'],['assertive','אסרטיביות'],['calm','הרגעה']];
+  var TABS = ['today','library','progress','more'];
+
+  function focusName(v){
+    for (var i=0;i<FOCUS.length;i++) if (FOCUS[i][0] === v) return FOCUS[i][1];
+    return 'הכול';
+  }
+
+  /* ---------- ניווט ואחורה ---------- */
+  var navStack = [], popping = false;
+
+  function norm(h){
+    if (!h || h === '#' || h === '#/' || h === '#/today') return '#/today';
+    return h;
+  }
+  function parse(h){
+    var parts = norm(h || location.hash).replace(/^#\/?/, '').split('/').filter(Boolean);
+    return parts.length ? parts : ['today'];
+  }
+  function parentRoute(){
+    var v = parse()[0];
+    if (v === 'ex') return '#/today';
+    if (v === 'setup' || v === 'welcome') return '#/more';
+    return '#/today';
+  }
+  function go(hash){
+    if (norm(location.hash) === norm(hash)) route();
+    else location.hash = hash;
+  }
+  function navBack(){
+    var cur = norm(location.hash);
+    while (navStack.length && navStack[navStack.length-1] === cur) navStack.pop();
+    var target = navStack.length ? navStack[navStack.length-1] : parentRoute();
+    if (!target || target === cur) target = parentRoute();
+    popping = true;
+    if (norm(location.hash) === norm(target)){ popping = false; route(); }
+    else location.hash = target;
+  }
 
   function toast(msg){
     toastEl.textContent = msg; toastEl.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toastEl.hidden = true; }, 2200);
+    toastTimer = setTimeout(function(){ toastEl.hidden = true; }, 2400);
   }
-  function go(hash){ location.hash = hash; }
   function exList(){ return window.AIMUN_EXERCISES || []; }
   function exById(id){ return Plan.byId(id); }
   function header(title, sub){
@@ -30,24 +67,56 @@
     document.querySelector('.brand').textContent = title || 'אימון שליטה עצמית';
   }
 
-  function renderWelcome(){
-    header('אימון שליטה עצמית','התחלה');
-    view.innerHTML = '';
+  /* סרגל עליון במסך פנימי: חזרה + מקום במסלול */
+  function stageBar(backText, onBack, step, total, label){
+    var bar = el('div', {class:'stagebar'});
+    var b = el('button', {class:'steplink', type:'button', 'aria-label':'חזרה'});
+    b.appendChild(el('span', {class:'arw', text:'→'}));
+    b.appendChild(el('span', {text: backText}));
+    b.addEventListener('click', onBack);
+    bar.appendChild(b);
+    if (step) bar.appendChild(el('span', {class:'stagecount', text:'שלב '+step+' מתוך '+total+' · '+label}));
+    return bar;
+  }
+
+  function chipRow(ex){
+    return el('div', {class:'row wrap', style:'gap:6px;margin-bottom:8px'}, [
+      el('span', {class:'chip', text: CATS[ex.cat].name}),
+      el('span', {class:'chip gray', text: ex.sub}),
+      el('span', {class:'chip gray', text: ex.minutes+' דק׳'}),
+      el('span', {class:'chip gold', text: 'רמה '+ex.level})
+    ]);
+  }
+
+  /* ---------- בחירות ההתחלה (התחלה ראשונה ועריכה) ---------- */
+  function renderSetup(mode){
     var st = S.get();
-    view.appendChild(el('div', {class:'hero'}, [
-      el('h1', {text:'30 יום של אימון, 10–15 דקות ביום'}),
-      el('p', {class:'tagline', text:'ספרייה של '+exList().length+' תרגילים כתובים במלואם, ותוכנית יומית שמתאימה את עצמה להתקדמות שלך.'}),
-      el('p', {class:'small', text:'הכול עובד במכשיר שלך. בלי חשבון, בלי חיבור ל־AI, וההיסטוריה נשמרת מקומית.'})
-    ]));
-    view.appendChild(el('div', {class:'note'}, [
-      el('strong', {text:'לפני שמתחילים: '}),
-      el('span', {text:'זה כלי אימון עצמי, לא טיפול ולא תחליף לאבחון או לייעוץ מקצועי. במצב של סכנה ממשית מתקשרים ל־100. במצוקה נפשית אפשר להתקשר לער״ן 1201.'})
-    ]));
+    var first = mode !== 'edit';
+    header(first ? 'אימון שליטה עצמית' : 'הבחירות שלי', first ? 'התחלה' : 'הגדרות');
+    view.innerHTML = '';
 
     var focus = st.profile.focus || 'all';
+    var mins = st.profile.minutes || 15;
+
+    if (!first){
+      view.appendChild(stageBar('חזרה לעוד', function(){ go('#/more'); }));
+      view.appendChild(el('h1', {text:'הבחירות שלי'}));
+      view.appendChild(el('p', {class:'tagline', text:'מה שמתאים לך עכשיו. אפשר לשנות מתי שרוצים.'}));
+    } else {
+      view.appendChild(el('div', {class:'hero'}, [
+        el('h1', {text:'30 יום של אימון, 10–15 דקות ביום'}),
+        el('p', {class:'tagline', text:'ספרייה של '+exList().length+' תרגילים כתובים במלואם, ותוכנית יומית שמתאימה את עצמה להתקדמות שלך.'}),
+        el('p', {class:'small', text:'הכול עובד במכשיר שלך. בלי חשבון, בלי חיבור ל־AI, וההיסטוריה נשמרת מקומית.'})
+      ]));
+      view.appendChild(el('div', {class:'note'}, [
+        el('strong', {text:'לפני שמתחילים: '}),
+        el('span', {text:'זה כלי אימון עצמי, לא טיפול ולא תחליף לאבחון או לייעוץ מקצועי. במצב של סכנה ממשית מתקשרים ל־100. במצוקה נפשית אפשר להתקשר לער״ן 1201.'})
+      ]));
+    }
+
     var focusBox = el('div', {class:'row wrap', style:'gap:8px'});
-    [['all','הכול'],['anger','כעס'],['threat','חרדה ואיום'],['assertive','אסרטיביות'],['calm','הרגעה']].forEach(function(p){
-      var b = el('button', {class:'btn quiet sm', text:p[1]});
+    FOCUS.forEach(function(p){
+      var b = el('button', {class:'btn quiet sm', type:'button', text:p[1]});
       if (focus === p[0]) b.className = 'btn sm';
       b.addEventListener('click', function(){
         focus = p[0];
@@ -57,10 +126,9 @@
       focusBox.appendChild(b);
     });
 
-    var mins = st.profile.minutes || 15;
     var minBox = el('div', {class:'row', style:'gap:8px'});
     [10,15].forEach(function(m){
-      var b = el('button', {class:'btn quiet sm', text:m+' דקות ביום'});
+      var b = el('button', {class:'btn quiet sm', type:'button', text:m+' דקות ביום'});
       if (mins === m) b.className = 'btn sm';
       b.addEventListener('click', function(){
         mins = m;
@@ -78,20 +146,38 @@
       minBox
     ]));
 
-    var start = el('button', {class:'btn wide', text:'יאללה, מתחילים'});
-    start.addEventListener('click', function(){
+    var save = el('button', {class:'btn wide', type:'button', text: first ? 'יאללה, מתחילים' : 'שמור'});
+    save.addEventListener('click', function(){
       var s = S.get();
+      var changed = (s.profile.focus !== focus) || ((s.profile.minutes||15) !== mins);
       s.profile.focus = focus; s.profile.minutes = mins; s.onboarded = true;
       S.save();
-      go('#/today');
+      if (first){ go('#/today'); return; }
+      var today = s.days[s.day];
+      var started = !!(today && today.ids && today.ids.length);
+      if (!changed) toast('לא השתנית כלום');
+      else if (started) toast('נשמר. התוכנית של היום נשארת כמו שהיא');
+      else toast('נשמר. התוכנית של היום תיבנה מחדש');
+      go('#/more');
     });
-    view.appendChild(start);
-    view.appendChild(el('p', {class:'tiny center', style:'margin-top:14px', text:'אפשר לחזור למסך הזה מהתפריט "עוד".'}));
+    view.appendChild(save);
+
+    if (first){
+      view.appendChild(el('p', {class:'tiny center', style:'margin-top:14px', text:'אפשר לשנות את הבחירות בכל רגע דרך התפריט "עוד".'}));
+    } else {
+      var cancel = el('button', {class:'btn quiet wide', style:'margin-top:8px', type:'button', text:'ביטול'});
+      cancel.addEventListener('click', function(){ go('#/more'); });
+      view.appendChild(cancel);
+      view.appendChild(el('p', {class:'tiny center', style:'margin-top:14px', text:'ההיסטוריה, הרצף והימים שכבר הושלמו נשמרים כמו שהם. השינוי רק משפיע על בניית התוכנית היומית.'}));
+    }
   }
 
+  function renderWelcome(){ renderSetup('first'); }
+
+  /* ---------- היום ---------- */
   function renderToday(){
     var st = S.get();
-    if (!st.onboarded){ go('#/welcome'); return; }
+    if (!st.onboarded){ location.replace('#/welcome'); return; }
     header('אימון שליטה עצמית', 'יום '+st.day+' מתוך 30');
     view.innerHTML = '';
     var plan = Plan.today();
@@ -151,6 +237,7 @@
     ]));
   }
 
+  /* ---------- ספרייה ---------- */
   function renderLibrary(){
     header('ספרייה','כל התרגילים');
     view.innerHTML = '';
@@ -179,61 +266,65 @@
     });
   }
 
+  /* ---------- תרגיל: ארבעה שלבים עם חזרה בכל שלב ---------- */
   function renderExercise(id){
     var ex = exById(id);
-    if (!ex){ go('#/library'); return; }
+    if (!ex){ location.replace('#/library'); return; }
     Engine.stopAll();
     header('תרגיל', CATS[ex.cat].name);
-    view.innerHTML = '';
-    var pre = null, practiceRes = null, post = null, stepsDone = {};
 
-    view.appendChild(el('div', {class:'row wrap', style:'gap:6px;margin-bottom:8px'}, [
-      el('span', {class:'chip', text: CATS[ex.cat].name}),
-      el('span', {class:'chip gray', text: ex.sub}),
-      el('span', {class:'chip gray', text: ex.minutes+' דק׳'}),
-      el('span', {class:'chip gold', text: 'רמה '+ex.level})
-    ]));
-    view.appendChild(el('h1', {text: ex.title}));
-    view.appendChild(el('p', {class:'tagline', text: ex.goal}));
+    var st = { pre:null, practice:null, post:null, steps:{}, bag:{}, saved:false };
 
-    view.appendChild(el('div', {class:'card flat'}, [
-      el('details', {}, [
-        el('summary', {text:'למה זה עובד'}),
-        el('p', {class:'small', style:'margin:6px 0 0', text: ex.why}),
-        ex.principles && ex.principles.length ? el('p', {class:'tiny', style:'margin:8px 0 0', text:'מבוסס על: '+ex.principles.join(' · ')}) : null
-      ])
-    ]));
+    function drawPre(){
+      Engine.stopAll();
+      view.innerHTML = '';
+      view.appendChild(stageBar('חזרה', navBack, 1, 4, 'דירוג לפני'));
+      view.appendChild(chipRow(ex));
+      view.appendChild(el('h1', {text: ex.title}));
+      view.appendChild(el('p', {class:'tagline', text: ex.goal}));
 
-    var preCard = el('div', {class:'card'});
-    var preVal = el('div', {class:'scaleval center', text:'5'});
-    var preSlider = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:5});
-    preSlider.addEventListener('input', function(){ preVal.textContent = preSlider.value; });
-    var preBtn = el('button', {class:'btn wide', style:'margin-top:10px', text:'התחל את התרגיל'});
-    preCard.appendChild(el('div', {class:'lbl', style:'font-weight:600', text:'לפני שמתחילים: כמה מותח או כועס אתה עכשיו?'}));
-    preCard.appendChild(preVal);
-    preCard.appendChild(preSlider);
-    preCard.appendChild(el('div', {class:'row', style:'justify-content:space-between'}, [
-      el('span', {class:'tiny', text:'0 = רגוע לגמרי'}), el('span', {class:'tiny', text:'10 = שיא העוררות'})
-    ]));
-    preCard.appendChild(preBtn);
-    view.appendChild(preCard);
-
-    var work = el('div', {});
-    view.appendChild(work);
-
-    preBtn.addEventListener('click', function(){
-      pre = +preSlider.value;
-      preCard.innerHTML = '';
-      preCard.className = 'card flat';
-      preCard.appendChild(el('div', {class:'row', style:'justify-content:space-between'}, [
-        el('span', {class:'small', text:'דירוג לפני התרגיל'}),
-        el('span', {class:'big', style:'color:var(--accent)', text:String(pre)})
+      view.appendChild(el('div', {class:'card flat'}, [
+        el('details', {}, [
+          el('summary', {text:'למה זה עובד'}),
+          el('p', {class:'small', style:'margin:6px 0 0', text: ex.why}),
+          ex.principles && ex.principles.length ? el('p', {class:'tiny', style:'margin:8px 0 0', text:'מבוסס על: '+ex.principles.join(' · ')}) : null
+        ])
       ]));
-      buildWork();
-    });
 
-    function buildWork(){
-      work.innerHTML = '';
+      var startVal = st.pre == null ? 5 : st.pre;
+      var preVal = el('div', {class:'scaleval center', text:String(startVal)});
+      var preSlider = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal)});
+      preSlider.addEventListener('input', function(){ preVal.textContent = preSlider.value; });
+      var preBtn = el('button', {class:'btn wide', style:'margin-top:10px', type:'button', text: st.pre == null ? 'התחל את התרגיל' : 'המשך לתרגול'});
+      preBtn.addEventListener('click', function(){
+        st.pre = +preSlider.value;
+        drawWork();
+        window.scrollTo(0,0);
+      });
+
+      view.appendChild(el('div', {class:'card'}, [
+        el('div', {class:'lbl', style:'font-weight:600', text:'לפני שמתחילים: כמה מותח או כועס אתה עכשיו?'}),
+        preVal,
+        preSlider,
+        el('div', {class:'row', style:'justify-content:space-between'}, [
+          el('span', {class:'tiny', text:'0 = רגוע לגמרי'}), el('span', {class:'tiny', text:'10 = שיא העוררות'})
+        ]),
+        preBtn
+      ]));
+      view.appendChild(el('p', {class:'tiny center', text:'אפשר לחזור אחורה מכל שלב. שום דבר לא נשמר עד שתלחץ "שמור וסיים".'}));
+    }
+
+    function drawWork(){
+      Engine.stopAll();
+      view.innerHTML = '';
+      view.appendChild(stageBar('חזור לדירוג', function(){ drawPre(); window.scrollTo(0,0); }, 2, 4, 'תרגול'));
+      view.appendChild(el('h1', {style:'font-size:21px;margin-top:4px', text: ex.title}));
+      view.appendChild(el('p', {class:'tagline', style:'margin-bottom:14px'}, [
+        el('span', {text:'דירוג לפני התרגיל: '}),
+        el('strong', {text:String(st.pre)}),
+        el('span', {text:' מתוך 10'})
+      ]));
+
       var stepsCard = el('div', {class:'card'});
       stepsCard.appendChild(el('h3', {style:'margin-top:0', text:'שלבי התרגיל'}));
       ex.steps.forEach(function(t, i){
@@ -241,71 +332,113 @@
           el('div', {class:'num', text:String(i+1)}),
           el('div', {class:'txt', text:t})
         ]);
-        row.addEventListener('click', function(){
-          stepsDone[i] = !stepsDone[i];
-          row.classList.toggle('done', !!stepsDone[i]);
+        if (st.steps[i]) row.classList.add('done');
+        var toggle = function(){
+          st.steps[i] = !st.steps[i];
+          row.classList.toggle('done', !!st.steps[i]);
+        };
+        row.addEventListener('click', toggle);
+        row.addEventListener('keydown', function(ev){
+          if (ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); toggle(); }
         });
         stepsCard.appendChild(row);
       });
       stepsCard.appendChild(el('p', {class:'hint', text:'אפשר לסמן כל שלב בקשה. השלבים נשארים קריאים גם בלי סימון.'}));
-      work.appendChild(stepsCard);
+      view.appendChild(stepsCard);
 
       var practiceCard = el('div', {class:'card'});
       practiceCard.appendChild(el('h3', {style:'margin-top:0', text:'תרגול'}));
-      var host = el('div', {});
-      practiceCard.appendChild(host);
-      work.appendChild(practiceCard);
-      Engine.renderPractice(ex, host, function(res){
-        practiceRes = res;
-        buildPost();
-        practiceCard.scrollIntoView({block:'nearest', behavior:'smooth'});
-      });
+      if (st.practice){
+        practiceCard.appendChild(el('div', {class:'fb good'}, [
+          el('strong', {text:'התרגול הושלם. '}),
+          el('span', {text: (st.practice.summary ? st.practice.summary + '.' : '')})
+        ]));
+        var again = el('button', {class:'btn quiet wide', style:'margin-top:6px', type:'button', text:'לעשות את התרגול שוב'});
+        again.addEventListener('click', function(){
+          st.practice = null; st.bag = {}; drawWork(); window.scrollTo(0,0);
+        });
+        practiceCard.appendChild(again);
+        var cont = el('button', {class:'btn wide', style:'margin-top:8px', type:'button', text:'המשך לדירוג שאחרי'});
+        cont.addEventListener('click', function(){ drawPost(); window.scrollTo(0,0); });
+        practiceCard.appendChild(cont);
+      } else {
+        var host = el('div', {});
+        practiceCard.appendChild(host);
+        Engine.renderPractice(ex, host, function(res){
+          st.practice = res;
+          drawPost();
+          window.scrollTo(0,0);
+        }, st.bag);
+      }
+      view.appendChild(practiceCard);
     }
 
-    function buildPost(){
-      if (document.getElementById('postcard')) return;
-      var c = el('div', {class:'card', id:'postcard'});
-      var val = el('div', {class:'scaleval center', text:''});
-      var sl = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(pre != null ? Math.max(0, pre-2) : 5)});
-      val.textContent = sl.value;
+    function drawPost(){
+      Engine.stopAll();
+      view.innerHTML = '';
+      view.appendChild(stageBar('חזור לתרגול', function(){ drawWork(); window.scrollTo(0,0); }, 3, 4, 'דירוג אחרי'));
+      view.appendChild(el('h1', {style:'font-size:21px;margin-top:4px', text:'איפה אתה עכשיו?'}));
+      view.appendChild(el('p', {class:'tagline', text: ex.title + ' · דירוג לפני: ' + st.pre + ' מתוך 10'}));
+
+      var startVal = st.post == null ? Math.max(0, (st.pre == null ? 5 : st.pre) - 2) : st.post;
+      var val = el('div', {class:'scaleval center', text:String(startVal)});
+      var sl = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal)});
       sl.addEventListener('input', function(){ val.textContent = sl.value; });
-      var b = el('button', {class:'btn wide', style:'margin-top:10px', text:'סיים ולתת משוב'});
-      c.appendChild(el('div', {class:'lbl', style:'font-weight:600', text:'ועכשיו, איפה אתה?'}));
-      c.appendChild(val); c.appendChild(sl);
-      c.appendChild(el('div', {class:'row', style:'justify-content:space-between'}, [
-        el('span', {class:'tiny', text:'0 = רגוע'}), el('span', {class:'tiny', text:'10 = שיא'})
-      ]));
-      c.appendChild(b);
-      work.appendChild(c);
+      var b = el('button', {class:'btn wide', style:'margin-top:10px', type:'button', text:'סיים ולתת משוב'});
       b.addEventListener('click', function(){
-        post = +sl.value;
-        c.remove();
-        buildFeedback();
+        st.post = +sl.value;
+        drawFeedback();
+        window.scrollTo(0,0);
       });
+
+      view.appendChild(el('div', {class:'card'}, [
+        el('div', {class:'lbl', style:'font-weight:600', text:'דרג את העוררות עכשיו'}),
+        val,
+        sl,
+        el('div', {class:'row', style:'justify-content:space-between'}, [
+          el('span', {class:'tiny', text:'0 = רגוע'}), el('span', {class:'tiny', text:'10 = שיא'})
+        ]),
+        b
+      ]));
     }
 
-    function buildFeedback(){
-      var f = Engine.feedback(ex, {pre:pre, post:post, practice:practiceRes});
+    function drawFeedback(){
+      Engine.stopAll();
+      view.innerHTML = '';
+      view.appendChild(stageBar('חזור לדירוג', function(){ drawPost(); window.scrollTo(0,0); }, 4, 4, 'משוב'));
+
+      var f = Engine.feedback(ex, {pre:st.pre, post:st.post, practice:st.practice});
       var card = el('div', {class:'card'});
       card.appendChild(el('h3', {style:'margin-top:0', text:'משוב אישי'}));
       card.appendChild(el('div', {class:'big', style:'margin-bottom:8px', text:f.title}));
       f.lines.forEach(function(t){ card.appendChild(el('p', {class:'small', style:'margin:0 0 8px', text:t})); });
-      var save = el('button', {class:'btn wide', style:'margin-top:6px', text:'שמור וסיים'});
+
+      var save = el('button', {class:'btn wide', style:'margin-top:6px', type:'button', text:'שמור וסיים'});
       save.addEventListener('click', function(){
+        if (st.saved) return;
+        st.saved = true; save.disabled = true;
         S.addResult({
-          id: ex.id, pre: pre, post: post,
-          practice: { type:(practiceRes&&practiceRes.type)||'none', score:(practiceRes&&practiceRes.score!=null)?practiceRes.score:100, summary:(practiceRes&&practiceRes.summary)||'', answers:(practiceRes&&practiceRes.answers)||null }
+          id: ex.id, pre: st.pre, post: st.post,
+          practice: { type:(st.practice&&st.practice.type)||'none', score:(st.practice&&st.practice.score!=null)?st.practice.score:100, summary:(st.practice&&st.practice.summary)||'', answers:(st.practice&&st.practice.answers)||null }
         });
         toast('נשמר בהיסטוריית האימונים');
         setTimeout(function(){ go('#/today'); }, 550);
       });
       card.appendChild(save);
-      card.appendChild(el('button', {class:'btn quiet wide', style:'margin-top:8px', text:'לעשות שוב מההתחלה', onclick:function(){ renderExercise(ex.id); window.scrollTo(0,0); }}));
+
+      var redo = el('button', {class:'btn quiet wide', style:'margin-top:8px', type:'button', text:'לעשות שוב מההתחלה'});
+      redo.addEventListener('click', function(){
+        st = { pre:null, practice:null, post:null, steps:{}, bag:{}, saved:false };
+        drawPre(); window.scrollTo(0,0);
+      });
+      card.appendChild(redo);
       view.appendChild(card);
-      card.scrollIntoView({block:'nearest', behavior:'smooth'});
     }
+
+    drawPre();
   }
 
+  /* ---------- התקדמות ---------- */
   function renderProgress(){
     var st = S.get();
     header('התקדמות','');
@@ -391,6 +524,7 @@
     view.appendChild(hbox);
   }
 
+  /* ---------- עוד ---------- */
   function renderMore(){
     var st = S.get();
     header('עוד','');
@@ -398,9 +532,25 @@
     view.appendChild(el('h1', {text:'הגדרות ומידע'}));
 
     var focus = st.profile.focus || 'all';
+    var mins = st.profile.minutes || 15;
+
+    view.appendChild(el('div', {class:'card'}, [
+      el('h3', {style:'margin-top:0', text:'הבחירות שלי'}),
+      el('div', {class:'row wrap', style:'gap:6px;margin-bottom:10px'}, [
+        el('span', {class:'chip', text:'מיקוד: '+focusName(focus)}),
+        el('span', {class:'chip gray', text:'זמן: '+mins+' דקות ביום'})
+      ]),
+      el('p', {class:'hint', text:'אפשר לשנות את הבחירות בכל רגע. ההיסטוריה וההתקדמות נשמרות.'}),
+      (function(){
+        var b = el('button', {class:'btn quiet sm', type:'button', text:'שינוי הבחירות'});
+        b.addEventListener('click', function(){ go('#/setup'); });
+        return b;
+      })()
+    ]));
+
     var fbox = el('div', {class:'row wrap', style:'gap:8px'});
-    [['all','הכול'],['anger','כעס'],['threat','חרדה ואיום'],['assertive','אסרטיביות'],['calm','הרגעה']].forEach(function(p){
-      var b = el('button', {class:'btn quiet sm', text:p[1]});
+    FOCUS.forEach(function(p){
+      var b = el('button', {class:'btn quiet sm', type:'button', text:p[1]});
       if (focus === p[0]) b.className = 'btn sm';
       b.addEventListener('click', function(){
         var s = S.get(); s.profile.focus = p[0]; S.save();
@@ -411,8 +561,8 @@
     });
     var mbox = el('div', {class:'row', style:'gap:8px'});
     [10,15].forEach(function(m){
-      var b = el('button', {class:'btn quiet sm', text:m+' דקות'});
-      if ((st.profile.minutes||15) === m) b.className = 'btn sm';
+      var b = el('button', {class:'btn quiet sm', type:'button', text:m+' דקות'});
+      if (mins === m) b.className = 'btn sm';
       b.addEventListener('click', function(){
         var s = S.get(); s.profile.minutes = m; S.save();
         Array.prototype.forEach.call(mbox.children, function(c){ c.className = 'btn quiet sm'; });
@@ -430,7 +580,7 @@
     ]));
 
     var dataRow = el('div', {class:'row', style:'gap:8px;flex-wrap:wrap'});
-    var b1 = el('button', {class:'btn quiet sm', text:'הורדת גיבוי'});
+    var b1 = el('button', {class:'btn quiet sm', type:'button', text:'הורדת גיבוי'});
     b1.addEventListener('click', function(){
       var blob = new Blob([S.exportJSON()], {type:'application/json'});
       var a = document.createElement('a');
@@ -439,7 +589,7 @@
       a.click();
       toast('הגיבוי ירד');
     });
-    var b2 = el('button', {class:'btn quiet sm', text:'שחזור מגיבוי'});
+    var b2 = el('button', {class:'btn quiet sm', type:'button', text:'שחזור מגיבוי'});
     var file = el('input', {type:'file', accept:'.json', style:'display:none'});
     b2.addEventListener('click', function(){ file.click(); });
     file.addEventListener('change', function(){
@@ -451,7 +601,7 @@
       };
       rd.readAsText(f);
     });
-    var b3 = el('button', {class:'btn quiet sm', text:'איפוס מלא'});
+    var b3 = el('button', {class:'btn quiet sm', type:'button', text:'איפוס מלא'});
     b3.addEventListener('click', function(){
       if (confirm('למחוק את כל ההיסטוריה והתוכנית? אין דרך חזרה.')){ S.reset(); go('#/welcome'); }
     });
@@ -479,37 +629,55 @@
     ]));
   }
 
-  function parse(){
-    var h = (location.hash || '#/today').replace(/^#\/?/, '');
-    var parts = h.split('/').filter(Boolean);
-    return parts.length ? parts : ['today'];
-  }
-
-  var routed = false;
+  /* ---------- ניתוב ---------- */
   function route(){
     Engine.stopAll();
+    var cur = norm(location.hash);
+    if (popping) popping = false;
+    else if (navStack[navStack.length-1] !== cur){
+      navStack.push(cur);
+      if (navStack.length > 30) navStack.shift();
+    }
+
     var p = parse(), v = p[0];
+    var tabOn = (v === 'setup' || v === 'welcome') ? 'more' : v;
     Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function(a){
-      a.classList.toggle('on', a.getAttribute('data-tab') === v);
+      a.classList.toggle('on', a.getAttribute('data-tab') === tabOn);
     });
-    backbtn.hidden = !(v === 'ex' || v === 'welcome');
-    if (v === 'welcome') renderWelcome();
+
+    var showBack = TABS.indexOf(v) < 0;
+    if (v === 'welcome' && !S.get().onboarded) showBack = false;
+    backbtn.hidden = !showBack;
+
+    if (v === 'welcome') renderSetup(S.get().onboarded ? 'edit' : 'first');
+    else if (v === 'setup'){
+      if (!S.get().onboarded){ location.replace('#/welcome'); return; }
+      renderSetup('edit');
+    }
     else if (v === 'library') renderLibrary();
     else if (v === 'ex') renderExercise(p[1]);
     else if (v === 'progress') renderProgress();
     else if (v === 'more') renderMore();
     else renderToday();
+
     window.scrollTo(0,0);
     try { view.focus({preventScroll:true}); } catch(e){}
   }
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
-  backbtn.addEventListener('click', function(){ history.length > 1 ? history.back() : go('#/today'); });
+  backbtn.setAttribute('title','חזרה');
+  backbtn.addEventListener('click', navBack);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !backbtn.hidden) navBack();
+  });
   window.addEventListener('hashchange', route);
+
+  var routed = false;
   function boot(){
     if (routed) return; routed = true;
-    if (!S.get().onboarded && (!location.hash || location.hash === '#/today' || location.hash === '#/')){
-      location.hash = '#/welcome';
+    var hash = location.hash;
+    if (!S.get().onboarded && (!hash || hash === '#/' || hash === '#' || hash === '#/today')){
+      location.replace('#/welcome');
       return;
     }
     route();

@@ -152,3 +152,22 @@ a{color:var(--accent)}
   h1{font-size:21px}
   .orb{width:150px;height:150px}
 }
+
+/* ---------- ניווט אחורה וסרגל שלבים ---------- */
+#backbtn{flex:0 0 auto}
+#backbtn:active{background:#efece3}
+.stagebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.steplink{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:8px 13px;font-family:inherit;font-size:14px;font-weight:600;
+  color:var(--accent);cursor:pointer;box-shadow:var(--shadow);line-height:1;
+}
+.steplink:active{background:var(--accent-soft)}
+.steplink:disabled{opacity:.4;cursor:default;box-shadow:none}
+.steplink .arw{font-size:15px;line-height:1;margin-top:-1px}
+.stagecount{font-size:12.5px;color:var(--muted)}
+@media (max-width:360px){
+  .steplink{font-size:13px;padding:7px 11px}
+  .stagecount{font-size:12px}
+}
