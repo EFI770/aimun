@@ -216,14 +216,16 @@
 
     plan.items.forEach(function(ex){
       var done = S.doneToday(ex.id);
-      view.appendChild(el('a', {class:'excard', href:'#/ex/'+ex.id}, [
+      var thT = artThumb(ex);
+      var bodyT = el('div', {class:'grow'}, [
         el('div', {class:'row', style:'justify-content:space-between'}, [
           el('span', {class:'chip gray', text: CATS[ex.cat].name}),
           done ? el('span', {class:'done', text:'✓ הושלם'}) : el('span', {class:'tiny', text: ex.minutes+' דק׳'})
         ]),
         el('div', {class:'t', style:'margin-top:8px', text: ex.title}),
         el('div', {class:'m', text: ex.goal})
-      ]));
+      ]);
+      view.appendChild(el('a', {class:'excard'+(thT?' withart':''), href:'#/ex/'+ex.id}, thT ? [thT, bodyT] : [bodyT]));
     });
 
     view.appendChild(el('a', {class:'btn ghost wide', style:'margin-top:6px', href:'#/library', text:'לתרגל תרגיל אחר מהספרייה'}));
@@ -253,16 +255,24 @@
       ]));
       list.forEach(function(ex){
         var st = S.statsFor(ex.id);
-        view.appendChild(el('a', {class:'excard', href:'#/ex/'+ex.id}, [
+        var th = artThumb(ex);
+        var body = el('div', {class:'grow'}, [
           el('div', {class:'t', text: ex.title}),
           el('div', {class:'m', text: ex.goal}),
           el('div', {class:'row', style:'justify-content:space-between;margin-top:8px'}, [
             el('span', {class:'tiny', text: ex.sub+' · '+ex.minutes+' דק׳ · רמה '+ex.level}),
             st ? el('span', {class:'tiny', style:'color:var(--accent)', text:'נוסה '+st.n+'×'}) : el('span', {class:'tiny', text:'טרם נוסה'})
           ])
-        ]));
+        ]);
+        view.appendChild(el('a', {class:'excard'+(th?' withart':''), href:'#/ex/'+ex.id}, th ? [th, body] : [body]));
       });
     });
+  }
+
+  function artThumb(ex){
+    var art = (window.AIMUN_ART || {})[ex.id];
+    if (!art || !art.src) return null;
+    return el('img', {class:'thumb', src:art.src, alt:'', loading:'lazy', decoding:'async'});
   }
 
   /* ---------- תרגיל: ארבעה שלבים עם חזרה בכל שלב ---------- */
