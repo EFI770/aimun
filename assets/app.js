@@ -637,6 +637,11 @@
     ]));
 
     view.appendChild(el('div', {class:'card'}, [
+      el('h3', {style:'margin-top:0', text:'פרטיות'}),
+      el('p', {class:'small', style:'margin:0', text:'כל מה שאתה מדרג נשמר בדפדפן שלך בלבד. אין שרת ואין חשבון, אין קוקיז ואין מעקב, ושום מידע לא נאסף ולא נשלח לשום מקום.'})
+    ]));
+
+    view.appendChild(el('div', {class:'card'}, [
       el('h3', {style:'margin-top:0', text:'מה יש כאן'}),
       el('ul', {class:'list'}, [
         el('li', {}, [el('div', {class:'small', text: exList().length+' תרגילים כתובים במלואם, בכל ששת התחומים'})]),
