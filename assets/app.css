@@ -171,3 +171,8 @@ a{color:var(--accent)}
   .steplink{font-size:13px;padding:7px 11px}
   .stagecount{font-size:12px}
 }
+
+/* ---------- איור התרגיל ---------- */
+.artcard{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.artcard img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#efece3}
+.artcard figcaption{padding:10px 14px;font-size:13.5px;color:var(--muted);line-height:1.45}

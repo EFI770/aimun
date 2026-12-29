@@ -290,6 +290,14 @@
         ])
       ]));
 
+      var art = (window.AIMUN_ART || {})[ex.id];
+      if (art && art.src){
+        view.appendChild(el('figure', {class:'artcard'}, [
+          el('img', {src: art.src, alt: art.alt || ex.title, loading:'lazy', decoding:'async'}),
+          art.caption ? el('figcaption', {text: art.caption}) : null
+        ]));
+      }
+
       var startVal = st.pre == null ? 5 : st.pre;
       var preVal = el('div', {class:'scaleval center', text:String(startVal)});
       var preSlider = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal)});
