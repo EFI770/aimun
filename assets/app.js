@@ -99,7 +99,6 @@
     var mins = st.profile.minutes || 15;
 
     if (!first){
-      view.appendChild(stageBar('חזרה לעוד', function(){ go('#/more'); }));
       view.appendChild(el('h1', {text:'הבחירות שלי'}));
       view.appendChild(el('p', {class:'tagline', text:'מה שמתאים לך עכשיו. אפשר לשנות מתי שרוצים.'}));
     } else {
