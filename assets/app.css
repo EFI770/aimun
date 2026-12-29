@@ -182,3 +182,8 @@ a{color:var(--accent)}
 .artarrows .ink path{fill:none;stroke:#2f6b5f;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
 .artarrows .hd path{fill:#2f6b5f;stroke:#fffdf8;stroke-width:5;stroke-linejoin:round;opacity:1}
 .artcard figcaption{padding:10px 14px;font-size:13.5px;color:var(--muted);line-height:1.45}
+
+/* פתגם קצר ליד התרגיל */
+.saying{margin:18px 0 4px;padding:12px 6px 0;border-top:1px solid rgba(169,130,47,.45);text-align:center}
+.saying-q{font-size:17px;line-height:1.55;color:var(--accent)}
+.saying-b{font-size:13.5px;line-height:1.65;color:var(--muted);margin-top:8px}

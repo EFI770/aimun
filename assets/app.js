@@ -282,6 +282,14 @@
       view.appendChild(el('h1', {text: ex.title}));
       view.appendChild(el('p', {class:'tagline', text: ex.goal}));
 
+      var say = (window.AIMUN_SAYINGS || {})[ex.id];
+      if (say && say.t){
+        view.appendChild(el('div', {class:'saying'}, [
+          el('div', {class:'saying-q', text: say.t}),
+          say.b ? el('div', {class:'saying-b', text: say.b}) : null
+        ]));
+      }
+
       view.appendChild(el('div', {class:'card flat'}, [
         el('details', {}, [
           el('summary', {text:'למה זה עובד'}),
