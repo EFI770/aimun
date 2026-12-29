@@ -172,14 +172,36 @@ details summary{cursor:pointer;font-weight:750;color:var(--accent-dark);padding:
 details[open] summary{margin-bottom:8px}
 .tiny{font-size:12px;color:var(--muted)}
 .tagline{font-size:15.5px;color:var(--muted);margin:0 0 16px}
-.hero{background:linear-gradient(145deg,#8fd9fb 0%,#a5b4fc 52%,#c4b5fd 100%);border:none;border-radius:28px;padding:22px;margin-bottom:18px;color:#171735;box-shadow:0 16px 36px rgba(91,75,225,.22)}
-.hero h1{margin:0 0 6px;color:#141433}
-.hero .small,.hero .tiny{color:rgba(23,23,53,.72)}
-.hero .big{color:#141433}
-.hero .chip{background:rgba(255,255,255,.55);color:#2f2a7a}
-.hero .chip.gold{background:rgba(255,255,255,.55);color:#2f2a7a}
-.hero .progressbar{background:rgba(255,255,255,.55)}
-.hero .progressbar > i{background:linear-gradient(90deg,#5b4be1,#8b7cf6)}
+.hero{background:linear-gradient(150deg,#2f86e8 0%,#5b4be1 55%,#8b5cf6 100%);border:none;border-radius:28px;padding:22px;margin-bottom:16px;color:#fff;box-shadow:0 16px 36px rgba(63,52,184,.32)}
+.hero h1{margin:0 0 6px;color:#fff;font-weight:850}
+.hero .small,.hero .tiny{color:rgba(255,255,255,.85)}
+.hero .big{color:#fff}
+.hero .chip{background:rgba(255,255,255,.24);color:#fff;font-weight:750}
+.hero .chip.gold{background:rgba(255,255,255,.24);color:#fff}
+.hero .progressbar{background:rgba(255,255,255,.32)}
+.hero .progressbar > i{background:#fff}
+
+/* ---------- בלוקי צבע גדולים עם כרטיסים לבנים בפנים ---------- */
+.block{
+  background:linear-gradient(150deg,#2f86e8 0%,#5b4be1 55%,#8b5cf6 100%);
+  border-radius:28px;padding:15px 13px 13px;margin:0 0 18px;
+  box-shadow:0 16px 34px rgba(63,52,184,.26);
+}
+.block-h{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  color:#fff;font-weight:850;font-size:20.5px;letter-spacing:-.3px;
+  margin:2px 6px 12px;line-height:1.25;
+}
+.block-h .cnt{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85);white-space:nowrap}
+.block-h .ico{font-size:17px;margin-left:6px}
+.block .excard{background:#fff;border:none;border-radius:20px;margin:0 0 9px;box-shadow:0 3px 10px rgba(18,14,60,.16)}
+.block .excard:last-child{margin-bottom:0}
+.block .excard .t{color:var(--accent)}
+.block .excard .m{color:#5f5e78}
+.block .excard .chip.gray{background:#eeeaff;color:#4a3fb0}
+.block .excard .tiny{color:#6d6c8a}
+.block .stat{background:#fff;border:none;box-shadow:0 3px 10px rgba(18,14,60,.16)}
+.block .grid3{gap:8px}
 a{color:var(--accent-dark)}
 @media (prefers-reduced-motion: reduce){
   .orb{transition:none!important}
@@ -222,9 +244,9 @@ a{color:var(--accent-dark)}
 .artcard figcaption{padding:13px 8px 15px;font-size:14.5px;color:var(--ink);font-weight:650;line-height:1.45}
 
 /* פתגם קצר ליד התרגיל */
-.saying{margin:18px 0 6px;background:linear-gradient(140deg,#a9defb,#c9bdfd);border-radius:22px;padding:17px 18px;text-align:center;box-shadow:0 12px 26px rgba(91,75,225,.18)}
-.saying-q{font-size:17.5px;line-height:1.5;color:#171735;font-weight:800}
-.saying-s{font-size:12.5px;line-height:1.5;color:rgba(23,23,53,.68);margin-top:8px;font-weight:650}
+.saying{margin:18px 0 6px;background:linear-gradient(150deg,#2f86e8 0%,#5b4be1 55%,#8b5cf6 100%);border-radius:24px;padding:18px;text-align:center;box-shadow:0 14px 30px rgba(63,52,184,.26)}
+.saying-q{font-size:18px;line-height:1.5;color:#fff;font-weight:850}
+.saying-s{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.85);margin-top:8px;font-weight:700}
 
 /* תמונות ממוזערות בכרטיסי תרגיל */
 .excard.withart{display:flex;gap:13px;align-items:center}

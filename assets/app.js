@@ -191,7 +191,7 @@
           el('div', {class:'small', text: plan.items.length+' תרגילים · כ־'+plan.minutes+' דקות · רמת קושי '+plan.level})
         ]),
         el('div', {class:'center'}, [
-          el('div', {class:'big', style:'color:var(--accent)', text: doneCount+'/'+plan.items.length}),
+          el('div', {class:'big', text: doneCount+'/'+plan.items.length}),
           el('div', {class:'tiny', text:'הושלמו'})
         ])
       ]),
@@ -214,6 +214,12 @@
       ]));
     }
 
+    var todayBlock = el('div', {class:'block'}, [
+      el('div', {class:'block-h'}, [
+        el('span', {text:'התרגילים של היום'}),
+        el('span', {class:'cnt', text: doneCount+'/'+plan.items.length+' הושלמו'})
+      ])
+    ]);
     plan.items.forEach(function(ex){
       var done = S.doneToday(ex.id);
       var thT = artThumb(ex);
@@ -225,8 +231,9 @@
         el('div', {class:'t', style:'margin-top:8px', text: ex.title}),
         el('div', {class:'m', text: ex.goal})
       ]);
-      view.appendChild(el('a', {class:'excard'+(thT?' withart':''), href:'#/ex/'+ex.id}, thT ? [thT, bodyT] : [bodyT]));
+      todayBlock.appendChild(el('a', {class:'excard'+(thT?' withart':''), href:'#/ex/'+ex.id}, thT ? [thT, bodyT] : [bodyT]));
     });
+    view.appendChild(todayBlock);
 
     view.appendChild(el('a', {class:'btn ghost wide', style:'margin-top:6px', href:'#/library', text:'לתרגל תרגיל אחר מהספרייה'}));
 
@@ -249,22 +256,26 @@
       var list = all.filter(function(e){ return e.cat === cat; });
       if (!list.length) return;
       var doneN = list.filter(function(e){ return S.statsFor(e.id); }).length;
-      view.appendChild(el('div', {class:'row', style:'justify-content:space-between;align-items:center;margin:22px 0 8px'}, [
-        el('h2', {style:'margin:0', text: CATS[cat].icon+' '+CATS[cat].name}),
-        el('span', {class:'tiny', text: doneN+'/'+list.length+' נוסו'})
-      ]));
+      var catBlock = el('div', {class:'block'}, [
+        el('div', {class:'block-h'}, [
+          el('span', {text: CATS[cat].name}),
+          el('span', {class:'cnt', text: doneN+'/'+list.length+' נוסו'})
+        ])
+      ]);
+      view.appendChild(catBlock);
       list.forEach(function(ex){
         var st = S.statsFor(ex.id);
         var th = artThumb(ex);
         var body = el('div', {class:'grow'}, [
           el('div', {class:'t', text: ex.title}),
           el('div', {class:'m', text: ex.goal}),
-          el('div', {class:'row', style:'justify-content:space-between;margin-top:8px'}, [
-            el('span', {class:'tiny', text: ex.sub+' · '+ex.minutes+' דק׳ · רמה '+ex.level}),
-            st ? el('span', {class:'tiny', style:'color:var(--accent)', text:'נוסה '+st.n+'×'}) : el('span', {class:'tiny', text:'טרם נוסה'})
+          el('div', {class:'tiny', style:'margin-top:6px;color:#7a7995', text: ex.sub}),
+          el('div', {class:'row', style:'justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px'}, [
+            el('span', {class:'tiny', style:'white-space:nowrap;font-weight:700', text: ex.minutes+' דק׳ · רמה '+ex.level}),
+            st ? el('span', {class:'tiny', style:'color:var(--accent);white-space:nowrap;font-weight:750', text:'נוסה '+st.n+'×'}) : el('span', {class:'tiny', style:'white-space:nowrap', text:'טרם נוסה'})
           ])
         ]);
-        view.appendChild(el('a', {class:'excard'+(th?' withart':''), href:'#/ex/'+ex.id}, th ? [th, body] : [body]));
+        catBlock.appendChild(el('a', {class:'excard'+(th?' withart':''), href:'#/ex/'+ex.id}, th ? [th, body] : [body]));
       });
     });
   }
