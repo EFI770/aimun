@@ -186,4 +186,4 @@ a{color:var(--accent)}
 /* פתגם קצר ליד התרגיל */
 .saying{margin:18px 0 4px;padding:12px 6px 0;border-top:1px solid rgba(169,130,47,.45);text-align:center}
 .saying-q{font-size:17px;line-height:1.55;color:var(--accent)}
-.saying-b{font-size:13.5px;line-height:1.65;color:var(--muted);margin-top:8px}
+.saying-s{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:7px}

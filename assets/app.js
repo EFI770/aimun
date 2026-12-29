@@ -285,7 +285,8 @@
       var say = (window.AIMUN_SAYINGS || {})[ex.id];
       if (say && say.t){
         view.appendChild(el('div', {class:'saying'}, [
-          el('div', {class:'saying-q', text: say.t})
+          el('div', {class:'saying-q', text: say.t}),
+          say.s ? el('div', {class:'saying-s', text: 'מקור: ' + say.s}) : null
         ]));
       }
 
