@@ -328,7 +328,7 @@
       var preVal = el('div', {class:'scaleval center', text:String(startVal)});
       var preSlider = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal)});
       preSlider.addEventListener('input', function(){ preVal.textContent = preSlider.value; });
-      var preBtn = el('button', {class:'btn wide', style:'margin-top:10px', type:'button', text: st.pre == null ? 'התחל את התרגיל' : 'המשך לתרגול'});
+      var preBtn = el('button', {class:'btn wide iron', style:'margin-top:10px', type:'button', text: st.pre == null ? 'התחל את התרגיל' : 'המשך לתרגול'});
       preBtn.addEventListener('click', function(){
         st.pre = +preSlider.value;
         drawWork();

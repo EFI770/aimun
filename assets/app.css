@@ -77,6 +77,27 @@ small,.small{font-size:13.5px;color:var(--muted)}
 .btn.gold{background:var(--gold);box-shadow:0 6px 18px rgba(184,134,43,.22)}
 .btn:disabled{opacity:.45;box-shadow:none}
 .btn.sm{padding:10px 14px;font-size:14.5px;border-radius:14px}
+/* כפתור ההתחלה: מתכתי, כבד ובולט */
+.btn.iron{
+  background:linear-gradient(180deg,#b3bcff 0%,#7a6bf2 22%,#5b4be1 52%,#4338ca 78%,#332a9c 100%);
+  color:#fff;border:1px solid #2e2590;border-radius:20px;
+  padding:19px 24px;font-size:19px;font-weight:850;letter-spacing:.2px;
+  text-shadow:0 1px 2px rgba(23,18,80,.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -3px 6px rgba(30,22,90,.35),
+    0 3px 0 #2b2286,
+    0 12px 24px rgba(63,52,184,.42);
+}
+.btn.iron:hover{filter:brightness(1.04)}
+.btn.iron:active{
+  transform:translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -1px 4px rgba(30,22,90,.4),
+    0 1px 0 #2b2286,
+    0 6px 14px rgba(63,52,184,.34);
+}
 .chip{display:inline-block;background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:750;margin:0 0 0 6px}
 .chip.gray{background:#f3eef1;color:#6d6672}
 .chip.gold{background:#fdf2dd;color:#8a6516}
