@@ -7,7 +7,7 @@
     return {
       v: 1,
       started: new Date().toISOString(),
-      profile: { focus: 'all', minutes: 15 },
+      profile: { focus: 'all', minutes: 15, cats: [] },
       day: 1,
       days: {},          /* { "3": {date, ids:[], done:true} } */
       history: [],       /* [{ts, id, pre, post, score}] */
@@ -26,7 +26,11 @@
     if (!mem.stats) mem.stats = {};
     if (!mem.history) mem.history = [];
     if (!mem.days) mem.days = {};
-    if (!mem.profile) mem.profile = { focus:'all', minutes:15 };
+    if (!mem.profile) mem.profile = { focus:'all', minutes:15, cats:[] };
+    if (!mem.profile.cats){
+      var legacy = { anger:['anger','assertive'], threat:['threat','realistic'], assertive:['assertive'], calm:['physical'], all:[] };
+      mem.profile.cats = (legacy[mem.profile.focus] || []).slice();
+    }
     if (!mem.day) mem.day = 1;
     return mem;
   }

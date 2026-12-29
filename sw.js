@@ -1,5 +1,5 @@
 /* רשת קודם, ומטמון כשאין חיבור */
-var C='aimun-v8';
+var C='aimun-v9';
 self.addEventListener('install',function(){self.skipWaiting();});
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(keys){

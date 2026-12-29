@@ -45,9 +45,12 @@
 
   function forDay(n, state){
     state = state || window.Store.get();
-    var ph = phaseOf(n), cap = levelCap(n, state), focus = (state.profile||{}).focus;
-    var budget = ((state.profile||{}).minutes || 15) === 10 ? 11 : 15;
-    var pool = all().filter(function(e){ return e.level <= cap; });
+    var prof = state.profile || {};
+    var sel = prof.cats || [];
+    var inSel = function(cat){ return !sel.length || sel.indexOf(cat) >= 0; };
+    var ph = phaseOf(n), cap = levelCap(n, state), focus = prof.focus;
+    var budget = (prof.minutes || 15) === 10 ? 11 : 15;
+    var pool = all().filter(function(e){ return e.level <= cap && inSel(e.cat); });
     var picked = [], used = 0;
 
     function take(e, slot){
@@ -63,7 +66,7 @@
     /* 1. חזרה על מה שהתקשו בו */
     first(all().filter(function(e){
       var s = state.stats[e.id];
-      return struggled(s) && n > (s.lastDay||0);
+      return inSel(e.cat) && struggled(s) && n > (s.lastDay||0);
     }).sort(function(a,b){ return state.stats[a.id].lastDay - state.stats[b.id].lastDay; }), 'חזרה');
 
     /* 2. פתיחה גופנית קצרה */
@@ -72,12 +75,14 @@
     first(phys, 'פתיחה');
 
     /* 3. ליבה מהשלב, לסירוגין בין הקטגוריות */
-    var cats = ph.cats.filter(function(c){ return c!=='physical'; });
+    var cats = ph.cats.filter(function(c){ return c!=='physical' && inSel(c); });
+    if (!cats.length) cats = (sel.length ? sel : ph.cats).filter(function(c){ return c!=='physical'; });
+    if (!cats.length) cats = ph.cats.slice();
     var main = cats[n % cats.length];
     first(pool.filter(function(e){ return e.cat===main; }).sort(order), 'ליבה');
 
     /* 4. השלמה עד הזמן היומי */
-    var rest = pool.filter(function(e){ return ph.cats.indexOf(e.cat)>=0; }).sort(order)
+    var rest = (sel.length ? pool.slice() : pool.filter(function(e){ return ph.cats.indexOf(e.cat)>=0; })).sort(order)
       .concat(pool.slice().sort(order));
     for (var i=0;i<rest.length && used < budget-1;i++) take(rest[i], 'המשך');
 
@@ -88,7 +93,7 @@
   /* התוכנית של היום נקבעת פעם אחת, כדי שלא תשתנה באמצע האימון */
   function today(){
     var state = window.Store.get(), n = state.day;
-    var key = (state.profile.focus||'all') + '|' + (state.profile.minutes||15);
+    var key = ((state.profile.cats||[]).slice().sort().join(',')) + '|' + (state.profile.minutes||15);
     if (!state.plans) state.plans = {};
     var c = state.plans[n];
     var started = state.days[n] && state.days[n].ids.length;

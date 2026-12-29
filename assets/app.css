@@ -175,6 +175,7 @@ details[open] summary{margin-bottom:8px}
 .hero{background:linear-gradient(150deg,#2f86e8 0%,#5b4be1 55%,#8b5cf6 100%);border:none;border-radius:28px;padding:22px;margin-bottom:16px;color:#fff;box-shadow:0 16px 36px rgba(63,52,184,.32)}
 .hero h1{margin:0 0 6px;color:#fff;font-weight:850}
 .hero .small,.hero .tiny{color:rgba(255,255,255,.85)}
+.hero .tagline,.hero p{color:rgba(255,255,255,.94)}
 .hero .big{color:#fff}
 .hero .chip{background:rgba(255,255,255,.24);color:#fff;font-weight:750}
 .hero .chip.gold{background:rgba(255,255,255,.24);color:#fff}
@@ -202,6 +203,14 @@ details[open] summary{margin-bottom:8px}
 .block .excard .tiny{color:#6d6c8a}
 .block .stat{background:#fff;border:none;box-shadow:0 3px 10px rgba(18,14,60,.16)}
 .block .grid3{gap:8px}
+.block .card{background:#fff;border:none;border-radius:20px;margin:0 0 9px;box-shadow:0 3px 10px rgba(18,14,60,.16);padding:16px}
+.block .card:last-child{margin-bottom:0}
+.block .card h3{color:var(--accent-dark);margin-top:0}
+.block .card .hint,.block .card .tiny{color:#6d6c8a}
+.block .card .list li{border-bottom-color:#eeecf8}
+.block .card .step{background:#f7f6ff}
+.block .card .step .num{background:var(--accent-soft);color:var(--accent-dark)}
+.block .card .fb.good{background:#eef7f1}
 a{color:var(--accent-dark)}
 @media (prefers-reduced-motion: reduce){
   .orb{transition:none!important}
