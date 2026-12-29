@@ -292,8 +292,16 @@
 
       var art = (window.AIMUN_ART || {})[ex.id];
       if (art && art.src){
+        var artWrap = el('div', {class:'artimg'}, [
+          el('img', {src: art.src, alt: art.alt || ex.title, loading:'lazy', decoding:'async'})
+        ]);
+        if (art.arrows){
+          var ov = el('div', {class:'artarrows'});
+          ov.innerHTML = art.arrows;
+          artWrap.appendChild(ov);
+        }
         view.appendChild(el('figure', {class:'artcard'}, [
-          el('img', {src: art.src, alt: art.alt || ex.title, loading:'lazy', decoding:'async'}),
+          artWrap,
           art.caption ? el('figcaption', {text: art.caption}) : null
         ]));
       }

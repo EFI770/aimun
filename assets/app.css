@@ -174,5 +174,11 @@ a{color:var(--accent)}
 
 /* ---------- איור התרגיל ---------- */
 .artcard{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.artcard .artimg{position:relative;line-height:0}
 .artcard img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#efece3}
+.artarrows{position:absolute;inset:0;pointer-events:none}
+.artarrows svg{display:block;width:100%;height:100%}
+.artarrows .cas path{fill:none;stroke:#fffdf8;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.artarrows .ink path{fill:none;stroke:#2f6b5f;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.artarrows .hd path{fill:#2f6b5f;stroke:#fffdf8;stroke-width:5;stroke-linejoin:round;opacity:1}
 .artcard figcaption{padding:10px 14px;font-size:13.5px;color:var(--muted);line-height:1.45}
