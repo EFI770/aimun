@@ -772,7 +772,7 @@
     accDet.appendChild(el('p', {class:'small'}, [
       el('span', {text:'פנייה בנושא נגישות: '}),
       el('a', {href:'mailto:habrit770@gmail.com', dir:'ltr', text:'habrit770@gmail.com'}),
-      el('span', {text:'אפשר לכתוב על תקלה, על בקשה להתאמה או על הצעה לשיפור. נחזור בהקדם, ובדרך כלל תוך 5 ימי עסקים.'})
+      el('span', {text:' אפשר לכתוב על תקלה, על בקשה להתאמה או על הצעה לשיפור. נחזור בהקדם, ובדרך כלל תוך 5 ימי עסקים.'})
     ]));
     accDet.appendChild(el('p', {class:'accdate', text:'ההצהרה עודכנה ב־30.12.2026.'}));
     accCard.appendChild(accDet);
