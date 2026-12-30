@@ -235,8 +235,8 @@
     var sc = bag.sc;
     var body = el('div', {});
     var backRow = el('div', {class:'row', style:'justify-content:flex-start;margin-bottom:6px'});
-    var backBtn = el('button', {class:'steplink', type:'button', 'aria-label':'חזרה לצעד הקודם'}, [
-      el('span', {class:'arw', text:'→'}),
+    var backBtn = el('button', {class:'steplink', type:'button'}, [
+      el('span', {class:'arw', 'aria-hidden':'true', text:'→'}),
       el('span', {text:'צעד אחורה'})
     ]);
     backBtn.addEventListener('click', function(){
@@ -345,7 +345,7 @@
     (p.items||[]).forEach(function(it, i){
       if (vals[i] == null) vals[i] = 5;
       var v = el('div', {class:'scaleval center', text:String(vals[i])});
-      var s = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(vals[i])});
+      var s = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(vals[i]), 'aria-label': it.q || 'דירוג'});
       s.addEventListener('input', function(){ vals[i] = +s.value; v.textContent = s.value; });
       box.appendChild(el('div', {class:'card flat'}, [
         el('div', {class:'lbl', style:'font-weight:600', text: it.q}),

@@ -102,8 +102,8 @@
   /* סרגל עליון במסך פנימי: חזרה + מקום במסלול */
   function stageBar(backText, onBack, step, total, label){
     var bar = el('div', {class:'stagebar'});
-    var b = el('button', {class:'steplink', type:'button', 'aria-label':'חזרה'});
-    b.appendChild(el('span', {class:'arw', text:'→'}));
+    var b = el('button', {class:'steplink', type:'button'});
+    b.appendChild(el('span', {class:'arw', 'aria-hidden':'true', text:'→'}));
     b.appendChild(el('span', {text: backText}));
     b.addEventListener('click', onBack);
     bar.appendChild(b);
@@ -318,7 +318,7 @@
           var body = el('div', {class:'grow'}, [
             el('div', {class:'t', text: ex.title}),
             el('div', {class:'m', text: ex.goal}),
-            el('div', {class:'tiny', style:'margin-top:6px;color:#7a7995', text: ex.sub}),
+            el('div', {class:'tiny', style:'margin-top:6px;color:#63627f', text: ex.sub}),
             el('div', {class:'row', style:'justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px'}, [
               el('span', {class:'tiny', style:'white-space:nowrap;font-weight:700', text: ex.minutes+' דק׳ · רמה '+ex.level}),
               stt ? el('span', {class:'tiny', style:'color:var(--accent);white-space:nowrap;font-weight:750', text:'נוסה '+stt.n+'×'}) : el('span', {class:'tiny', style:'white-space:nowrap', text:'טרם נוסה'})
@@ -408,7 +408,7 @@
 
       var startVal = st.pre == null ? 5 : st.pre;
       var preVal = el('div', {class:'scaleval center', text:String(startVal)});
-      var preSlider = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal)});
+      var preSlider = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal), 'aria-label':'דירוג לפני התרגיל, 0 רגוע עד 10 שיא העוררות'});
       preSlider.addEventListener('input', function(){ preVal.textContent = preSlider.value; });
       var preBtn = el('button', {class:'btn wide iron', style:'margin-top:10px', type:'button', text: st.pre == null ? 'התחל את התרגיל' : 'המשך לתרגול'});
       preBtn.addEventListener('click', function(){
@@ -503,7 +503,7 @@
 
       var startVal = st.post == null ? Math.max(0, (st.pre == null ? 5 : st.pre) - 2) : st.post;
       var val = el('div', {class:'scaleval center', text:String(startVal)});
-      var sl = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal)});
+      var sl = el('input', {class:'scale', type:'range', min:0, max:10, step:1, value:String(startVal), 'aria-label':'דירוג אחרי התרגיל, 0 רגוע עד 10 שיא העוררות'});
       sl.addEventListener('input', function(){ val.textContent = sl.value; });
       var b = el('button', {class:'btn wide', style:'margin-top:10px', type:'button', text:'סיים ולתת משוב'});
       b.addEventListener('click', function(){
@@ -748,6 +748,36 @@
       el('p', {class:'small', style:'margin:0', text:'כל מה שאתה מדרג נשמר בדפדפן שלך בלבד. אין שרת ואין חשבון, אין קוקיז ואין מעקב, ושום מידע לא נאסף ולא נשלח לשום מקום.'})
     ]));
     view.appendChild(privBlock);
+
+    var accessBlock = block('נגישות');
+    var accCard = el('div', {class:'card'}, [
+      el('p', {class:'small', style:'margin:0', text:'האתר נבנה כך שיהיה שמיש גם לאנשים עם מוגבלות: ניווט מלא במקלדת, ניגודיות תקינה, תמיכה בהגדלת טקסט ובקורא מסך. הצהרת הנגישות המלאה, כולל דרך פנייה, כאן למטה.'})
+    ]);
+    var accDet = el('details', {class:'acc'});
+    accDet.appendChild(el('summary', {class:'small', text:'הצהרת נגישות מלאה'}));
+    accDet.appendChild(el('p', {class:'small', style:'margin-top:8px', text:'הצהרת נגישות לאתר "אימון שליטה עצמית — 30 יום". האתר הוא כלי תרגול עצמי שפועל כולו בדפדפן, ואין לו שירות פרונטלי או טלפוני. ההצהרה מתייחסת לאתר בלבד.'}));
+    accDet.appendChild(el('p', {class:'small', text:'מה הונגש באתר:'}));
+    accDet.appendChild(el('ul', {}, [
+      el('li', {text:'האתר בנוי בעברית ובכיווניות מימין לשמאל, עם כותרות וטקסט קריא גם במסך קטן.'}),
+      el('li', {text:'כל הפעולות אפשריות במקלדת, עם סימון ברור של מקום הפוקוס.'}),
+      el('li', {text:'הכפתורים והקישורים הם רכיבים תקניים עם טקסט קריא לקורא מסך, סרגל הניווט מסומן כ"ניווט ראשי", ולכל דירוג יש תיאור לקורא מסך.'}),
+      el('li', {text:'ניגודיות הצבעים בין הטקסט לרקע עומדת בדרישות התקן.'}),
+      el('li', {text:'אפשר להגדיל את הטקסט עד 200% בלי שהתוכן ייחתך ובלי גלילה לרוחב.'}),
+      el('li', {text:'אין באתר גופנים חיצוניים, אין הבהובים ואין אנימציה שאי אפשר לעצור; מי שהגדיר במערכת שלו צמצום תנועה מקבל את האתר בלי מעברים.'}),
+      el('li', {text:'כל תרגיל כתוב במלואו כטקסט, כך שאין תלות בשמע או בווידאו.'}),
+      el('li', {text:'האתר נשמר במכשיר ועובד גם בלי חיבור לאינטרנט מרגע שנטען.'})
+    ]));
+    accDet.appendChild(el('p', {class:'small', text:'רמת הנגישות: האתר תוכנן ופותח לפי התקן הישראלי ת"י 5568 (המבוסס על WCAG 2.0) ברמה AA. הנגישות נבדקה בכלים אוטומטיים ובבדיקה ידנית של ניווט מקלדת, ניגודיות והגדלת טקסט.'}));
+    accDet.appendChild(el('p', {class:'small', text:'מגבלות ידועות: אין באתר שירות טלפוני או פיזי; התרגול עצמו הוא השירות. ייתכנו רכיבים שטרם הונגשו במלואם — אם נתקלתם בכזה, נשמח לדעת.'}));
+    accDet.appendChild(el('p', {class:'small'}, [
+      el('span', {text:'פנייה בנושא נגישות: '}),
+      el('a', {href:'mailto:habrit770@gmail.com', dir:'ltr', text:'habrit770@gmail.com'}),
+      el('span', {text:'אפשר לכתוב על תקלה, על בקשה להתאמה או על הצעה לשיפור. נחזור בהקדם, ובדרך כלל תוך 5 ימי עסקים.'})
+    ]));
+    accDet.appendChild(el('p', {class:'accdate', text:'ההצהרה עודכנה ב־30.12.2026.'}));
+    accCard.appendChild(accDet);
+    accessBlock.appendChild(accCard);
+    view.appendChild(accessBlock);
 
     var aboutBlock = block('מה יש כאן');
     aboutBlock.appendChild(el('div', {class:'card'}, [

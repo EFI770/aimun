@@ -50,7 +50,7 @@ body{
 }
 #tabs a{
   display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:10px 4px 9px;text-decoration:none;color:#a29aa4;font-size:11.5px;font-weight:600;
+  padding:10px 4px 9px;text-decoration:none;color:#63627f;font-size:11.5px;font-weight:600;
 }
 #tabs a .ti{font-size:19px;line-height:1}
 #tabs a.on{color:var(--accent-dark);font-weight:800}
@@ -260,3 +260,15 @@ a{color:var(--accent-dark)}
 /* תמונות ממוזערות בכרטיסי תרגיל */
 .excard.withart{display:flex;gap:13px;align-items:center}
 .excard .thumb{flex:0 0 76px;width:76px;height:76px;border-radius:18px;object-fit:cover;background:#f4eee9;display:block}
+
+/* ---------- נגישות: סימון פוקוס במקלדת והצהרת נגישות ---------- */
+a:focus-visible,button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent-dark);outline-offset:2px;
+}
+.acc{margin-top:10px}
+.acc summary{cursor:pointer;font-weight:800;color:var(--accent-dark);padding:6px 0}
+.acc summary::marker{color:var(--accent)}
+.acc p{margin:8px 0 0}
+.acc ul{margin:6px 0 0;padding-right:18px}
+.acc li{margin:4px 0;font-size:13.5px;color:#4a4a6a;line-height:1.5}
+.acc .accdate{font-size:12.5px;color:#63627f}
